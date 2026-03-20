@@ -24,10 +24,28 @@
             <span class="option-pill">Ordered Queueing</span>
           </div>
           <h2>Best when you need enterprise messaging controls.</h2>
+          <div class="signal-row">
+            <span class="signal-badge strongest">Best for reliability-critical workflows</span>
+            <span class="score-chip">Cost: High</span>
+          </div>
           <p class="option-copy">
             Stronger delivery semantics, dead-lettering, and richer broker features make this the
             safest option when business workflows cannot afford message loss or loose coordination.
           </p>
+          <div class="meter-stack">
+            <div class="meter">
+              <span>Feature depth</span>
+              <div class="meter-track"><i style="width: 96%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Operational simplicity</span>
+              <div class="meter-track"><i style="width: 40%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Cost efficiency</span>
+              <div class="meter-track"><i style="width: 48%"></i></div>
+            </div>
+          </div>
           <dl class="option-facts">
             <div>
               <dt>Great for</dt>
@@ -50,10 +68,28 @@
             <span class="option-pill">Lowest Cost</span>
           </div>
           <h2>Best when you want simple asynchronous buffering at minimum cost.</h2>
+          <div class="signal-row">
+            <span class="signal-badge cheapest">Best for cost-sensitive workloads</span>
+            <span class="score-chip">Cost: Low</span>
+          </div>
           <p class="option-copy">
             Storage Queues are lightweight and inexpensive, which makes them a strong default for
             straightforward background processing and POCs where advanced broker behavior is not required.
           </p>
+          <div class="meter-stack">
+            <div class="meter">
+              <span>Feature depth</span>
+              <div class="meter-track"><i style="width: 42%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Operational simplicity</span>
+              <div class="meter-track"><i style="width: 88%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Cost efficiency</span>
+              <div class="meter-track"><i style="width: 96%"></i></div>
+            </div>
+          </div>
           <dl class="option-facts">
             <div>
               <dt>Great for</dt>
@@ -76,10 +112,28 @@
             <span class="option-pill">Push Fan-Out</span>
           </div>
           <h2>Best when the system is reacting to events instead of processing commands.</h2>
+          <div class="signal-row">
+            <span class="signal-badge fastest">Best for event fan-out and notifications</span>
+            <span class="score-chip">Model: Event-first</span>
+          </div>
           <p class="option-copy">
             Event Grid shines for publish-subscribe distribution, webhook fan-out, and event-driven
             integrations where many consumers may need the same notification quickly.
           </p>
+          <div class="meter-stack">
+            <div class="meter">
+              <span>Fan-out capability</span>
+              <div class="meter-track"><i style="width: 94%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Workflow control</span>
+              <div class="meter-track"><i style="width: 34%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Integration speed</span>
+              <div class="meter-track"><i style="width: 90%"></i></div>
+            </div>
+          </div>
           <dl class="option-facts">
             <div>
               <dt>Great for</dt>
@@ -97,19 +151,114 @@
         </article>
       </section>
 
+      <section class="decision-matrix card">
+        <div class="section-header">
+          <div>
+            <h2>At-A-Glance Tradeoff Matrix</h2>
+            <p>Use this to compare the strongest differentiators side by side.</p>
+          </div>
+        </div>
+        <div class="matrix-table">
+          <div class="matrix-row matrix-head">
+            <span>Decision Area</span>
+            <span>Service Bus</span>
+            <span>Storage Queue</span>
+            <span>Event Grid</span>
+          </div>
+          <div class="matrix-row">
+            <span>Primary pattern</span>
+            <span>Commands and workflows</span>
+            <span>Simple background jobs</span>
+            <span>Reactive event fan-out</span>
+          </div>
+          <div class="matrix-row">
+            <span>Delivery controls</span>
+            <span class="matrix-strong">Richest</span>
+            <span class="matrix-soft">Basic</span>
+            <span class="matrix-soft">Moderate</span>
+          </div>
+          <div class="matrix-row">
+            <span>Cost profile</span>
+            <span class="matrix-soft">Highest of the three</span>
+            <span class="matrix-strong">Lowest</span>
+            <span class="matrix-soft">Pay for events and delivery</span>
+          </div>
+          <div class="matrix-row">
+            <span>Best when</span>
+            <span>You need control and resiliency</span>
+            <span>You want cheap, simple decoupling</span>
+            <span>You need many consumers to react quickly</span>
+          </div>
+          <div class="matrix-row">
+            <span>Weak spot</span>
+            <span>More operational overhead</span>
+            <span>Few advanced broker features</span>
+            <span>Not ideal for long-running work queues</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="scenario-lab card">
+        <div class="section-header">
+          <div>
+            <h2>Scenario Simulator</h2>
+            <p>Switch between common messaging situations and compare which option handles them best.</p>
+          </div>
+        </div>
+
+        <div class="scenario-picker" id="scenarioPicker">
+          <button class="secondary scenario-button" data-scenario="workflow" type="button">
+            Reliability-critical workflow
+          </button>
+          <button class="secondary scenario-button" data-scenario="budget" type="button">
+            Cheapest background processing
+          </button>
+          <button class="secondary scenario-button" data-scenario="fanout" type="button">
+            Multi-subscriber event notification
+          </button>
+          <button class="secondary scenario-button" data-scenario="outage" type="button">
+            Processor outage
+          </button>
+        </div>
+
+        <div class="scenario-summary">
+          <div class="scenario-callout">
+            <p class="scenario-kicker">Recommended approach</p>
+            <h3 id="scenarioTitle">Service Bus for workflow control</h3>
+            <p id="scenarioSummary">
+              Use richer queue semantics when retries, dead-letter handling, and controlled processing matter.
+            </p>
+            <div class="scenario-tags" id="scenarioTags"></div>
+          </div>
+          <div class="scenario-actions">
+            <button id="loadScenarioMessage" type="button">Load Scenario Message</button>
+          </div>
+        </div>
+
+        <div class="scenario-outcomes" id="scenarioOutcomes"></div>
+      </section>
+
       <section class="controls card">
         <div class="controls-header">
           <div>
             <h2>Trigger Messages</h2>
             <p>Each action sends a sample request through a different Azure messaging service.</p>
           </div>
-          <div class="pill" id="processor-status">Connecting to processor...</div>
+          <div class="status-cluster">
+            <div class="pill" id="processor-status">Connecting to processor...</div>
+            <button class="secondary toggle-button" id="processorToggle" type="button">
+              Disable Processor
+            </button>
+          </div>
         </div>
 
         <p class="tradeoff-note">
           Quick rule of thumb: <strong>Service Bus</strong> for controlled workflows,
           <strong>Storage Queue</strong> for the leanest queueing cost, and
           <strong>Event Grid</strong> for reactive fan-out.
+        </p>
+        <p class="processor-note" id="processorNote">
+          Processor is online. Disable it to simulate a down consumer and observe what changes.
         </p>
 
         <label class="label" for="messageText">Sample Message</label>
@@ -119,6 +268,11 @@
           <button data-channel="servicebus">Send To Service Bus</button>
           <button data-channel="storagequeue">Send To Storage Queue</button>
           <button data-channel="eventgrid">Send To Event Grid</button>
+        </div>
+        <div class="button-hints">
+          <span>Service Bus: workflow and retry control</span>
+          <span>Storage Queue: cheapest simple queue</span>
+          <span>Event Grid: fan-out and event routing</span>
         </div>
       </section>
 

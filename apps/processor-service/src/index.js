@@ -19,6 +19,9 @@ app.use(express.json());
 const sseClients = new Set();
 const memoryStore = [];
 const inFlightIds = new Set();
+const processorState = {
+  enabled: true
+};
 
 async function ensureTableExists(tableClient) {
   try {
@@ -95,6 +98,13 @@ function broadcast(record) {
   });
 }
 
+function broadcastProcessorState() {
+  const data = `event: processor-state\ndata: ${JSON.stringify(processorState)}\n\n`;
+  sseClients.forEach((client) => {
+    client.write(data);
+  });
+}
+
 async function persistMessage(channel, incomingMessage) {
   if (!incomingMessage || !incomingMessage.id) {
     return null;
@@ -126,7 +136,7 @@ async function persistMessage(channel, incomingMessage) {
 }
 
 async function pollStorageQueue() {
-  if (!messaging.storageQueue) {
+  if (!messaging.storageQueue || !processorState.enabled) {
     return;
   }
 
@@ -148,7 +158,7 @@ async function pollStorageQueue() {
 }
 
 async function pollServiceBus() {
-  if (!messaging.serviceBus) {
+  if (!messaging.serviceBus || !processorState.enabled) {
     return;
   }
 
@@ -190,8 +200,19 @@ function startPollingLoop(task, label) {
 app.get("/health", (_req, res) => {
   res.json({
     status: "ok",
-    storage: repository.kind
+    storage: repository.kind,
+    processorEnabled: processorState.enabled
   });
+});
+
+app.get("/api/processor-state", (_req, res) => {
+  res.json(processorState);
+});
+
+app.post("/api/processor-state", (req, res) => {
+  processorState.enabled = Boolean(req.body?.enabled);
+  broadcastProcessorState();
+  res.json(processorState);
 });
 
 app.get("/api/messages", async (_req, res) => {
@@ -211,6 +232,7 @@ app.get("/api/stream", (req, res) => {
   res.flushHeaders();
 
   res.write("retry: 3000\n\n");
+  res.write(`event: processor-state\ndata: ${JSON.stringify(processorState)}\n\n`);
   sseClients.add(res);
 
   req.on("close", () => {
@@ -220,6 +242,10 @@ app.get("/api/stream", (req, res) => {
 
 app.post("/api/simulate/:channel", async (req, res) => {
   try {
+    if (!processorState.enabled) {
+      return res.status(503).json({ error: "Processor is disabled" });
+    }
+
     const { channel } = req.params;
 
     if (!["servicebus", "storagequeue", "eventgrid"].includes(channel)) {
@@ -236,6 +262,10 @@ app.post("/api/simulate/:channel", async (req, res) => {
 
 app.post(eventGridWebhookPath, async (req, res) => {
   try {
+    if (!processorState.enabled) {
+      return res.status(503).json({ error: "Processor is disabled" });
+    }
+
     const events = Array.isArray(req.body) ? req.body : [req.body];
 
     for (const event of events) {
