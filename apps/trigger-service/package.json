@@ -1,0 +1,18 @@
+{
+  "name": "trigger-service",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@azure/core-auth": "^1.9.0",
+    "@azure/eventgrid": "^5.12.0",
+    "@azure/service-bus": "^7.9.5",
+    "@azure/storage-queue": "^12.17.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "azure-messaging-comparison-poc",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/trigger-service",
+    "apps/processor-service"
+  ],
+  "scripts": {
+    "start:trigger": "npm --workspace trigger-service start",
+    "start:processor": "npm --workspace processor-service start"
+  }
+}
+

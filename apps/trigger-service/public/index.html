@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Azure Messaging Comparison POC</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero">
+        <p class="eyebrow">Proof Of Concept</p>
+        <h1>Compare Azure messaging services with one click.</h1>
+        <p class="hero-copy">
+          Publish the same sample payload to Azure Service Bus, Azure Storage Queues, and Azure
+          Event Grid, then watch the processor service persist and stream the result back to the UI.
+        </p>
+      </section>
+
+      <section class="comparison-grid">
+        <article class="option-card servicebus-card">
+          <div class="option-head">
+            <span class="option-kicker">Service Bus</span>
+            <span class="option-pill">Ordered Queueing</span>
+          </div>
+          <h2>Best when you need enterprise messaging controls.</h2>
+          <p class="option-copy">
+            Stronger delivery semantics, dead-lettering, and richer broker features make this the
+            safest option when business workflows cannot afford message loss or loose coordination.
+          </p>
+          <dl class="option-facts">
+            <div>
+              <dt>Great for</dt>
+              <dd>Commands, workflow steps, retries, back-pressure, and strict processing paths.</dd>
+            </div>
+            <div>
+              <dt>Tradeoff</dt>
+              <dd>Higher cost and more operational complexity than the other two options.</dd>
+            </div>
+            <div>
+              <dt>Watch for</dt>
+              <dd>Best fit when reliability matters more than the lightest possible footprint.</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="option-card storage-card">
+          <div class="option-head">
+            <span class="option-kicker">Storage Queue</span>
+            <span class="option-pill">Lowest Cost</span>
+          </div>
+          <h2>Best when you want simple asynchronous buffering at minimum cost.</h2>
+          <p class="option-copy">
+            Storage Queues are lightweight and inexpensive, which makes them a strong default for
+            straightforward background processing and POCs where advanced broker behavior is not required.
+          </p>
+          <dl class="option-facts">
+            <div>
+              <dt>Great for</dt>
+              <dd>Basic decoupling, worker jobs, batch processing, and budget-sensitive workloads.</dd>
+            </div>
+            <div>
+              <dt>Tradeoff</dt>
+              <dd>Fewer messaging features, looser guarantees, and less orchestration support.</dd>
+            </div>
+            <div>
+              <dt>Watch for</dt>
+              <dd>Use it when the queue is simple and the app can tolerate simpler semantics.</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="option-card eventgrid-card">
+          <div class="option-head">
+            <span class="option-kicker">Event Grid</span>
+            <span class="option-pill">Push Fan-Out</span>
+          </div>
+          <h2>Best when the system is reacting to events instead of processing commands.</h2>
+          <p class="option-copy">
+            Event Grid shines for publish-subscribe distribution, webhook fan-out, and event-driven
+            integrations where many consumers may need the same notification quickly.
+          </p>
+          <dl class="option-facts">
+            <div>
+              <dt>Great for</dt>
+              <dd>Notifications, integrations, resource events, and multiple downstream subscribers.</dd>
+            </div>
+            <div>
+              <dt>Tradeoff</dt>
+              <dd>Less suited for long-running work queues or tightly controlled command processing.</dd>
+            </div>
+            <div>
+              <dt>Watch for</dt>
+              <dd>Choose it when event fan-out matters more than queue-style workflow management.</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="controls card">
+        <div class="controls-header">
+          <div>
+            <h2>Trigger Messages</h2>
+            <p>Each action sends a sample request through a different Azure messaging service.</p>
+          </div>
+          <div class="pill" id="processor-status">Connecting to processor...</div>
+        </div>
+
+        <p class="tradeoff-note">
+          Quick rule of thumb: <strong>Service Bus</strong> for controlled workflows,
+          <strong>Storage Queue</strong> for the leanest queueing cost, and
+          <strong>Event Grid</strong> for reactive fan-out.
+        </p>
+
+        <label class="label" for="messageText">Sample Message</label>
+        <textarea id="messageText" rows="3">POC message from the browser UI.</textarea>
+
+        <div class="button-grid">
+          <button data-channel="servicebus">Send To Service Bus</button>
+          <button data-channel="storagequeue">Send To Storage Queue</button>
+          <button data-channel="eventgrid">Send To Event Grid</button>
+        </div>
+      </section>
+
+      <section class="dashboard">
+        <article class="card">
+          <div class="section-header">
+            <h2>Publish Activity</h2>
+            <button class="secondary" id="clearPublishes">Clear</button>
+          </div>
+          <div id="publishLog" class="feed"></div>
+        </article>
+
+        <article class="card">
+          <div class="section-header">
+            <h2>Processed Messages</h2>
+            <button class="secondary" id="refreshMessages">Refresh</button>
+          </div>
+          <div id="processedLog" class="feed"></div>
+        </article>
+      </section>
+    </main>
+
+    <template id="itemTemplate">
+      <article class="feed-item">
+        <div class="item-topline">
+          <strong class="item-title"></strong>
+          <span class="item-time"></span>
+        </div>
+        <pre class="item-body"></pre>
+      </article>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
