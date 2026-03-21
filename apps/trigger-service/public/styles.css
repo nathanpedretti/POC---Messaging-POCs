@@ -100,6 +100,11 @@ h1 {
     linear-gradient(180deg, rgba(244, 235, 227, 0.94), rgba(255, 250, 243, 0.8));
 }
 
+.eventhub-card {
+  background:
+    linear-gradient(180deg, rgba(234, 238, 247, 0.94), rgba(255, 250, 243, 0.8));
+}
+
 .option-head {
   display: flex;
   align-items: center;
@@ -160,6 +165,10 @@ h1 {
 
 .signal-badge.fastest {
   background: linear-gradient(135deg, #a44b20 0%, #7e3410 100%);
+}
+
+.signal-badge.stream {
+  background: linear-gradient(135deg, #3e5f96 0%, #2a4370 100%);
 }
 
 .score-chip {
@@ -424,7 +433,7 @@ h1 {
 
 .matrix-row {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr 1fr;
+  grid-template-columns: 1.15fr 1fr 1fr 1fr 1fr;
   gap: 1px;
 }
 

@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const { AzureKeyCredential } = require("@azure/core-auth");
+const { EventHubProducerClient } = require("@azure/event-hubs");
 const { ServiceBusClient } = require("@azure/service-bus");
 const { QueueClient } = require("@azure/storage-queue");
 const { EventGridPublisherClient } = require("@azure/eventgrid");
@@ -34,12 +35,15 @@ function createAzureClients() {
   const serviceBusQueueName = process.env.SERVICEBUS_QUEUE_NAME || "comparison-requests";
   const storageConnection = process.env.STORAGE_ACCOUNT_CONNECTION_STRING;
   const storageQueueName = process.env.STORAGE_QUEUE_NAME || "comparison-requests";
+  const eventHubConnection = process.env.EVENTHUB_CONNECTION_STRING;
+  const eventHubName = process.env.EVENTHUB_NAME || "comparison-stream";
   const eventGridEndpoint = process.env.EVENTGRID_TOPIC_ENDPOINT;
   const eventGridKey = process.env.EVENTGRID_TOPIC_KEY;
 
   const clients = {
     serviceBusQueueName,
-    storageQueueName
+    storageQueueName,
+    eventHubName
   };
 
   if (serviceBusConnection) {
@@ -48,6 +52,10 @@ function createAzureClients() {
 
   if (storageConnection) {
     clients.storageQueue = new QueueClient(storageConnection, storageQueueName);
+  }
+
+  if (eventHubConnection) {
+    clients.eventHub = new EventHubProducerClient(eventHubConnection, eventHubName);
   }
 
   if (eventGridEndpoint && eventGridKey) {
@@ -114,6 +122,22 @@ async function publishToEventGrid(message) {
   return { simulated: false, transport: "eventgrid", messageId: message.id };
 }
 
+async function publishToEventHub(message) {
+  if (!azure.eventHub) {
+    return { simulated: true, transport: "eventhub", messageId: message.id };
+  }
+
+  const batch = await azure.eventHub.createBatch();
+
+  if (!batch.tryAdd({ body: message })) {
+    throw new Error("Event Hub batch is full for the message payload");
+  }
+
+  await azure.eventHub.sendBatch(batch);
+
+  return { simulated: false, transport: "eventhub", messageId: message.id };
+}
+
 async function forwardSimulatedMessage(channel, message) {
   const response = await fetch(`${processorBaseUrl}/api/simulate/${channel}`, {
     method: "POST",
@@ -134,13 +158,14 @@ async function forwardSimulatedMessage(channel, message) {
 const publishers = {
   servicebus: publishToServiceBus,
   storagequeue: publishToStorageQueue,
-  eventgrid: publishToEventGrid
+  eventgrid: publishToEventGrid,
+  eventhub: publishToEventHub
 };
 
 app.get("/api/config", (_req, res) => {
   res.json({
     processorBaseUrl,
-    channels: ["servicebus", "storagequeue", "eventgrid"]
+    channels: ["servicebus", "storagequeue", "eventgrid", "eventhub"]
   });
 });
 

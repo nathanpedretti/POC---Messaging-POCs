@@ -12,8 +12,9 @@
         <p class="eyebrow">Proof Of Concept</p>
         <h1>Compare Azure messaging services with one click.</h1>
         <p class="hero-copy">
-          Publish the same sample payload to Azure Service Bus, Azure Storage Queues, and Azure
-          Event Grid, then watch the processor service persist and stream the result back to the UI.
+          Publish the same sample payload to Azure Service Bus, Azure Storage Queues, Azure Event
+          Grid, and Azure Event Hubs, then watch the processor service persist and stream the result
+          back to the UI.
         </p>
       </section>
 
@@ -149,6 +150,50 @@
             </div>
           </dl>
         </article>
+
+        <article class="option-card eventhub-card">
+          <div class="option-head">
+            <span class="option-kicker">Event Hubs</span>
+            <span class="option-pill">Streaming Ingest</span>
+          </div>
+          <h2>Best when you need high-throughput event ingestion and replayable streams.</h2>
+          <div class="signal-row">
+            <span class="signal-badge stream">Best for telemetry and event streams</span>
+            <span class="score-chip">Model: stream-first</span>
+          </div>
+          <p class="option-copy">
+            Event Hubs is built for streaming workloads where producers push many events and consumers
+            process them as a durable stream rather than a traditional work queue or webhook fan-out.
+          </p>
+          <div class="meter-stack">
+            <div class="meter">
+              <span>Throughput</span>
+              <div class="meter-track"><i style="width: 96%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Replayability</span>
+              <div class="meter-track"><i style="width: 88%"></i></div>
+            </div>
+            <div class="meter">
+              <span>Workflow control</span>
+              <div class="meter-track"><i style="width: 36%"></i></div>
+            </div>
+          </div>
+          <dl class="option-facts">
+            <div>
+              <dt>Great for</dt>
+              <dd>Telemetry, clickstreams, device events, ingestion pipelines, and event replay.</dd>
+            </div>
+            <div>
+              <dt>Tradeoff</dt>
+              <dd>More streaming-oriented than workflow-oriented, so app-level consumer behavior matters more.</dd>
+            </div>
+            <div>
+              <dt>Watch for</dt>
+              <dd>Choose it when event volume and stream processing matter more than queue semantics.</dd>
+            </div>
+          </dl>
+        </article>
       </section>
 
       <section class="decision-matrix card">
@@ -164,36 +209,42 @@
             <span>Service Bus</span>
             <span>Storage Queue</span>
             <span>Event Grid</span>
+            <span>Event Hubs</span>
           </div>
           <div class="matrix-row">
             <span>Primary pattern</span>
             <span>Commands and workflows</span>
             <span>Simple background jobs</span>
             <span>Reactive event fan-out</span>
+            <span>Stream ingestion</span>
           </div>
           <div class="matrix-row">
             <span>Delivery controls</span>
             <span class="matrix-strong">Richest</span>
             <span class="matrix-soft">Basic</span>
             <span class="matrix-soft">Moderate</span>
+            <span class="matrix-soft">Consumer-driven</span>
           </div>
           <div class="matrix-row">
             <span>Cost profile</span>
-            <span class="matrix-soft">Highest of the three</span>
+            <span class="matrix-soft">Highest of the four</span>
             <span class="matrix-strong">Lowest</span>
             <span class="matrix-soft">Pay for events and delivery</span>
+            <span class="matrix-soft">Low entry cost, stream-oriented</span>
           </div>
           <div class="matrix-row">
             <span>Best when</span>
             <span>You need control and resiliency</span>
             <span>You want cheap, simple decoupling</span>
             <span>You need many consumers to react quickly</span>
+            <span>You need replayable event streams</span>
           </div>
           <div class="matrix-row">
             <span>Weak spot</span>
             <span>More operational overhead</span>
             <span>Few advanced broker features</span>
             <span>Not ideal for long-running work queues</span>
+            <span>Less natural for strict workflow orchestration</span>
           </div>
         </div>
       </section>
@@ -215,6 +266,9 @@
           </button>
           <button class="secondary scenario-button" data-scenario="fanout" type="button">
             Multi-subscriber event notification
+          </button>
+          <button class="secondary scenario-button" data-scenario="streaming" type="button">
+            Telemetry and streaming ingest
           </button>
           <button class="secondary scenario-button" data-scenario="outage" type="button">
             Processor outage
@@ -255,7 +309,8 @@
         <p class="tradeoff-note">
           Quick rule of thumb: <strong>Service Bus</strong> for controlled workflows,
           <strong>Storage Queue</strong> for the leanest queueing cost, and
-          <strong>Event Grid</strong> for reactive fan-out.
+          <strong>Event Grid</strong> for reactive fan-out, and <strong>Event Hubs</strong> for
+          replayable event streams.
         </p>
         <p class="processor-note" id="processorNote">
           Processor is online. Disable it to simulate a down consumer and observe what changes.
@@ -268,11 +323,13 @@
           <button data-channel="servicebus">Send To Service Bus</button>
           <button data-channel="storagequeue">Send To Storage Queue</button>
           <button data-channel="eventgrid">Send To Event Grid</button>
+          <button data-channel="eventhub">Send To Event Hubs</button>
         </div>
         <div class="button-hints">
           <span>Service Bus: workflow and retry control</span>
           <span>Storage Queue: cheapest simple queue</span>
           <span>Event Grid: fan-out and event routing</span>
+          <span>Event Hubs: telemetry and stream ingestion</span>
         </div>
       </section>
 

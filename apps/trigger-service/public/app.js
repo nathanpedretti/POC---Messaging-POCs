@@ -31,6 +31,12 @@ const scenarios = {
         verdict: "weak",
         label: "Not ideal",
         body: "Event-first fan-out is less natural when the core need is tightly managed command processing with predictable control."
+      },
+      {
+        title: "Event Hubs",
+        verdict: "mixed",
+        label: "Possible, but stream-first",
+        body: "It can carry the event, but the streaming model is usually less direct than queue-based workflow handling for command-style business processes."
       }
     ]
   },
@@ -59,6 +65,12 @@ const scenarios = {
         verdict: "weak",
         label: "Wrong shape",
         body: "It is optimized for event routing and notifications, not as the simplest or cheapest way to maintain a work queue."
+      },
+      {
+        title: "Event Hubs",
+        verdict: "mixed",
+        label: "Works for streams, not ideal for jobs",
+        body: "It is better suited to ingestion pipelines than lightweight background task queues, so it usually adds complexity for this use case."
       }
     ]
   },
@@ -87,6 +99,46 @@ const scenarios = {
         verdict: "weak",
         label: "Poor fit",
         body: "It is best for simple queue consumers, not distributing the same event cleanly across many downstream services."
+      },
+      {
+        title: "Event Hubs",
+        verdict: "mixed",
+        label: "Good for stream consumers",
+        body: "It supports multiple consumers well, but it is stronger for analytics and stream processing than simple webhook-style notification fan-out."
+      }
+    ]
+  },
+  streaming: {
+    title: "Event Hubs for telemetry and streaming ingest",
+    summary:
+      "This scenario values durable event streams, replayability, and high-throughput ingest more than queue workflows or webhook distribution.",
+    message:
+      "Scenario: device telemetry stream where events should be ingested continuously and processed by stream consumers.",
+    tags: ["Best fit: Event Hubs", "Priority: throughput", "Pattern: stream ingestion"],
+    outcomes: [
+      {
+        title: "Event Hubs",
+        verdict: "best",
+        label: "Best fit",
+        body: "This is the most natural option when the workload is a stream of events that consumers may process and replay over time."
+      },
+      {
+        title: "Service Bus",
+        verdict: "mixed",
+        label: "Can work, but queue-first",
+        body: "It can carry messages, but it is optimized for brokered workflows rather than high-volume stream ingestion."
+      },
+      {
+        title: "Storage Queue",
+        verdict: "weak",
+        label: "Too simple for streams",
+        body: "It is a great low-cost queue, but not a strong fit for stream-processing patterns and event replay."
+      },
+      {
+        title: "Event Grid",
+        verdict: "mixed",
+        label: "Different event model",
+        body: "It is strong for reactive routing, but not designed as the primary durable event stream for ingestion workloads."
       }
     ]
   },
@@ -115,6 +167,12 @@ const scenarios = {
         verdict: "mixed",
         label: "Depends on subscriber behavior",
         body: "It can retry delivery to webhooks, but it is less natural than a queue when the core issue is a paused or unavailable processor."
+      },
+      {
+        title: "Event Hubs",
+        verdict: "mixed",
+        label: "Stream retention helps",
+        body: "The stream can retain events while consumers recover, but recovery behavior depends more on the consumer's reading strategy than with traditional queues."
       }
     ]
   }

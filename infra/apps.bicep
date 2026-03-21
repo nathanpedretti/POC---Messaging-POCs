@@ -23,6 +23,9 @@ var acrName = toLower(replace('acr${suffix}msgpoc', '-', ''))
 var storageAccountName = toLower('msg${suffix}store')
 var serviceBusNamespaceName = 'sb-${suffix}'
 var serviceBusQueueName = 'comparison-requests'
+var eventHubNamespaceName = 'eh-${suffix}'
+var eventHubName = 'comparison-stream'
+var eventHubConsumerGroupName = '$Default'
 var storageQueueName = 'comparison-requests'
 var tableName = 'MessageAudit'
 var containerAppsEnvironmentName = 'cae-${suffix}'
@@ -41,6 +44,14 @@ resource serviceBusRootKey 'Microsoft.ServiceBus/namespaces/AuthorizationRules@2
   name: '${serviceBusNamespace.name}/RootManageSharedAccessKey'
 }
 
+resource eventHubNamespace 'Microsoft.EventHub/namespaces@2024-01-01' existing = {
+  name: eventHubNamespaceName
+}
+
+resource eventHubRootKey 'Microsoft.EventHub/namespaces/AuthorizationRules@2024-01-01' existing = {
+  name: '${eventHubNamespace.name}/RootManageSharedAccessKey'
+}
+
 resource eventGridTopic 'Microsoft.EventGrid/topics@2023-12-15-preview' existing = {
   name: 'egt-${suffix}'
 }
@@ -57,6 +68,8 @@ var storageKeys = listKeys(storageAccount.id, storageAccount.apiVersion)
 var storageConnectionString = 'DefaultEndpointsProtocol=https;AccountName=${storageAccount.name};AccountKey=${storageKeys.keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
 var serviceBusKeys = listKeys(serviceBusRootKey.id, serviceBusRootKey.apiVersion)
 var serviceBusConnectionString = serviceBusKeys.primaryConnectionString
+var eventHubKeys = listKeys(eventHubRootKey.id, eventHubRootKey.apiVersion)
+var eventHubConnectionString = eventHubKeys.primaryConnectionString
 var eventGridKeys = listKeys(eventGridTopic.id, eventGridTopic.apiVersion)
 var registryCredentials = listCredentials(containerRegistry.id, containerRegistry.apiVersion)
 var triggerImage = '${containerRegistry.properties.loginServer}/azure-messaging-comparison/trigger-service:${imageTag}'
@@ -90,6 +103,10 @@ resource processorApp 'Microsoft.App/containerApps@2024-03-01' = {
           value: serviceBusConnectionString
         }
         {
+          name: 'eventhub-connection'
+          value: eventHubConnectionString
+        }
+        {
           name: 'acr-password'
           value: registryCredentials.passwords[0].value
         }
@@ -118,6 +135,14 @@ resource processorApp 'Microsoft.App/containerApps@2024-03-01' = {
               value: storageQueueName
             }
             {
+              name: 'EVENTHUB_NAME'
+              value: eventHubName
+            }
+            {
+              name: 'EVENTHUB_CONSUMER_GROUP'
+              value: eventHubConsumerGroupName
+            }
+            {
               name: 'TABLE_NAME'
               value: tableName
             }
@@ -132,6 +157,10 @@ resource processorApp 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'SERVICEBUS_CONNECTION_STRING'
               secretRef: 'servicebus-connection'
+            }
+            {
+              name: 'EVENTHUB_CONNECTION_STRING'
+              secretRef: 'eventhub-connection'
             }
           ]
           resources: {
@@ -177,6 +206,23 @@ resource processorApp 'Microsoft.App/containerApps@2024-03-01' = {
               ]
             }
           }
+          {
+            name: 'eventhub-stream'
+            custom: {
+              type: 'azure-eventhub'
+              metadata: {
+                consumerGroup: eventHubConsumerGroupName
+                eventHubName: eventHubName
+                unprocessedEventThreshold: '1'
+              }
+              auth: [
+                {
+                  secretRef: 'eventhub-connection'
+                  triggerParameter: 'connection'
+                }
+              ]
+            }
+          }
         ]
       }
     }
@@ -211,6 +257,10 @@ resource triggerApp 'Microsoft.App/containerApps@2024-03-01' = {
           value: serviceBusConnectionString
         }
         {
+          name: 'eventhub-connection'
+          value: eventHubConnectionString
+        }
+        {
           name: 'eventgrid-key'
           value: eventGridKeys.key1
         }
@@ -243,6 +293,10 @@ resource triggerApp 'Microsoft.App/containerApps@2024-03-01' = {
               value: storageQueueName
             }
             {
+              name: 'EVENTHUB_NAME'
+              value: eventHubName
+            }
+            {
               name: 'EVENTGRID_TOPIC_NAME'
               value: eventGridTopic.name
             }
@@ -257,6 +311,10 @@ resource triggerApp 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'SERVICEBUS_CONNECTION_STRING'
               secretRef: 'servicebus-connection'
+            }
+            {
+              name: 'EVENTHUB_CONNECTION_STRING'
+              secretRef: 'eventhub-connection'
             }
             {
               name: 'EVENTGRID_TOPIC_KEY'

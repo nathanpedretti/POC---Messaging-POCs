@@ -1,9 +1,9 @@
 # Azure Messaging Comparison POC
 
-This proof of concept compares three Azure messaging options with the same user flow:
+This proof of concept compares four Azure messaging options with the same user flow:
 
 1. A user presses a button in the UI.
-2. The trigger microservice publishes a message to Azure Service Bus, Azure Storage Queues, or Azure Event Grid.
+2. The trigger microservice publishes a message to Azure Service Bus, Azure Storage Queues, Azure Event Grid, or Azure Event Hubs.
 3. The processor microservice receives the message, stores it in a database table, and pushes the result to the UI.
 
 The implementation is JavaScript/Node throughout, and the infrastructure is defined in Bicep.
@@ -17,6 +17,8 @@ The implementation is JavaScript/Node throughout, and the infrastructure is defi
   - one queue for request messages
   - one table for persisted messages
 - Azure Event Grid Basic: one custom topic and one webhook subscription.
+- Azure Event Hubs Basic: one namespace, one hub, and one consumer group.
+  - uses the built-in `$Default` consumer group to stay on the Basic tier
 - Azure Container Apps Consumption: lowest-friction low-cost hosting for both Node microservices.
 - Container Apps are configured with `minReplicas: 0` so the services can scale down when idle.
 
@@ -27,6 +29,7 @@ This POC intentionally uses lower-cost options:
 - Service Bus `Basic` namespace
 - Storage account `Standard_LRS`
 - Event Grid custom topic `Basic`
+- Event Hubs namespace `Basic`
 - Container Apps on consumption
 - Azure Table Storage instead of a higher-cost relational database
 
@@ -82,6 +85,8 @@ SERVICEBUS_CONNECTION_STRING=
 SERVICEBUS_QUEUE_NAME=comparison-requests
 STORAGE_ACCOUNT_CONNECTION_STRING=
 STORAGE_QUEUE_NAME=comparison-requests
+EVENTHUB_CONNECTION_STRING=
+EVENTHUB_NAME=comparison-stream
 EVENTGRID_TOPIC_ENDPOINT=
 EVENTGRID_TOPIC_KEY=
 EVENTGRID_TOPIC_NAME=comparison-topic
@@ -96,6 +101,9 @@ SERVICEBUS_CONNECTION_STRING=
 SERVICEBUS_QUEUE_NAME=comparison-requests
 STORAGE_ACCOUNT_CONNECTION_STRING=
 STORAGE_QUEUE_NAME=comparison-requests
+EVENTHUB_CONNECTION_STRING=
+EVENTHUB_NAME=comparison-stream
+EVENTHUB_CONSUMER_GROUP=$Default
 TABLE_NAME=MessageAudit
 EVENTGRID_WEBHOOK_PATH=/api/eventgrid/webhook
 POLLING_INTERVAL_MS=2500
@@ -109,6 +117,7 @@ The Bicep foundation deployment creates:
 - Azure Container Registry Basic
 - storage queue and table
 - service bus namespace and queue
+- event hubs namespace and hub, using the built-in `$Default` consumer group
 - event grid topic
 - container apps environment
 

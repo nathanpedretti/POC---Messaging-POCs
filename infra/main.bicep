@@ -7,6 +7,9 @@ param suffix string
 var storageAccountName = toLower('msg${suffix}store')
 var serviceBusNamespaceName = 'sb-${suffix}'
 var serviceBusQueueName = 'comparison-requests'
+var eventHubNamespaceName = 'eh-${suffix}'
+var eventHubName = 'comparison-stream'
+var eventHubConsumerGroupName = '$Default'
 var storageQueueName = 'comparison-requests'
 var tableName = 'MessageAudit'
 var acrName = toLower(replace('acr${suffix}msgpoc', '-', ''))
@@ -83,6 +86,31 @@ resource eventGridTopic 'Microsoft.EventGrid/topics@2023-12-15-preview' = {
   }
 }
 
+resource eventHubNamespace 'Microsoft.EventHub/namespaces@2024-01-01' = {
+  name: eventHubNamespaceName
+  location: location
+  sku: {
+    name: 'Basic'
+    tier: 'Basic'
+    capacity: 1
+  }
+  properties: {
+    isAutoInflateEnabled: false
+    publicNetworkAccess: 'Enabled'
+    minimumTlsVersion: '1.2'
+  }
+}
+
+resource eventHubEntity 'Microsoft.EventHub/namespaces/eventhubs@2024-01-01' = {
+  parent: eventHubNamespace
+  name: eventHubName
+  properties: {
+    messageRetentionInDays: 1
+    partitionCount: 1
+    status: 'Active'
+  }
+}
+
 resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
   name: acrName
   location: location
@@ -124,6 +152,9 @@ output acrName string = containerRegistry.name
 output acrLoginServer string = containerRegistry.properties.loginServer
 output storageAccountName string = storageAccount.name
 output serviceBusNamespace string = serviceBusNamespace.name
+output eventHubNamespace string = eventHubNamespace.name
+output eventHubName string = eventHubName
+output eventHubConsumerGroup string = eventHubConsumerGroupName
 output eventGridTopicName string = eventGridTopic.name
 output eventGridTopicEndpoint string = eventGridTopic.properties.endpoint
 output containerAppsEnvironmentName string = containerAppsEnvironment.name

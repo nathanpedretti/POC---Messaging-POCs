@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const { TableClient } = require("@azure/data-tables");
+const { EventHubConsumerClient } = require("@azure/event-hubs");
 const { QueueClient } = require("@azure/storage-queue");
 const { ServiceBusClient } = require("@azure/service-bus");
 
@@ -22,6 +23,7 @@ const inFlightIds = new Set();
 const processorState = {
   enabled: true
 };
+let eventHubSubscription = null;
 
 async function ensureTableExists(tableClient) {
   try {
@@ -79,12 +81,20 @@ function createMessagingClients() {
   const serviceBusQueueName = process.env.SERVICEBUS_QUEUE_NAME || "comparison-requests";
   const storageConnection = process.env.STORAGE_ACCOUNT_CONNECTION_STRING;
   const storageQueueName = process.env.STORAGE_QUEUE_NAME || "comparison-requests";
+  const eventHubConnection = process.env.EVENTHUB_CONNECTION_STRING;
+  const eventHubName = process.env.EVENTHUB_NAME || "comparison-stream";
+  const eventHubConsumerGroup = process.env.EVENTHUB_CONSUMER_GROUP || "$Default";
 
   return {
     serviceBusQueueName,
     storageQueueName,
+    eventHubName,
+    eventHubConsumerGroup,
     serviceBus: serviceBusConnection ? new ServiceBusClient(serviceBusConnection) : null,
-    storageQueue: storageConnection ? new QueueClient(storageConnection, storageQueueName) : null
+    storageQueue: storageConnection ? new QueueClient(storageConnection, storageQueueName) : null,
+    eventHub: eventHubConnection
+      ? new EventHubConsumerClient(eventHubConsumerGroup, eventHubConnection, eventHubName)
+      : null
   };
 }
 
@@ -103,6 +113,40 @@ function broadcastProcessorState() {
   sseClients.forEach((client) => {
     client.write(data);
   });
+}
+
+function syncEventHubSubscription() {
+  if (!messaging.eventHub) {
+    return;
+  }
+
+  if (processorState.enabled && !eventHubSubscription) {
+    eventHubSubscription = messaging.eventHub.subscribe(
+      {
+        processEvents: async (events) => {
+          for (const event of events) {
+            await persistMessage("eventhub", event.body);
+          }
+        },
+        processError: async (error) => {
+          console.error("Failed to process Event Hub events", error);
+        }
+      },
+      {
+        startPosition: {
+          enqueuedOn: new Date()
+        }
+      }
+    );
+    return;
+  }
+
+  if (!processorState.enabled && eventHubSubscription) {
+    eventHubSubscription.close().catch((error) => {
+      console.error("Failed to close Event Hub subscription", error);
+    });
+    eventHubSubscription = null;
+  }
 }
 
 async function persistMessage(channel, incomingMessage) {
@@ -211,6 +255,7 @@ app.get("/api/processor-state", (_req, res) => {
 
 app.post("/api/processor-state", (req, res) => {
   processorState.enabled = Boolean(req.body?.enabled);
+  syncEventHubSubscription();
   broadcastProcessorState();
   res.json(processorState);
 });
@@ -248,7 +293,7 @@ app.post("/api/simulate/:channel", async (req, res) => {
 
     const { channel } = req.params;
 
-    if (!["servicebus", "storagequeue", "eventgrid"].includes(channel)) {
+    if (!["servicebus", "storagequeue", "eventgrid", "eventhub"].includes(channel)) {
       return res.status(404).json({ error: `Unknown channel: ${channel}` });
     }
 
@@ -296,5 +341,9 @@ app.listen(port, () => {
 
   if (messaging.storageQueue) {
     startPollingLoop(pollStorageQueue, "storage queue");
+  }
+
+  if (messaging.eventHub) {
+    syncEventHubSubscription();
   }
 });
